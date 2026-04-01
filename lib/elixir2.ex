@@ -3,16 +3,31 @@ defmodule Elixir2 do
   Documentation for `Elixir2`.
   """
 
-  @doc """
-  Hello world.
+  defmacro __using__(_opts) do
+    quote do
+      import Kernel, except: [def: 2]
+      import unquote(__MODULE__), only: [def: 2, return: 0, return: 1]
+    end
+  end
 
-  ## Examples
+  defmacro def(expr, body) do
+    {:try, [], [[do: _, catch: catch_block]]} =
+      quote do
+        try do
+        catch
+          {:elixir2_return, value} -> value
+          value -> throw(value)
+        end
+      end
 
-      iex> Elixir2.hello()
-      :world
+    body = body ++ [catch: catch_block]
 
-  """
-  def hello do
-    :world
+    quote do
+      Kernel.def(unquote(expr), unquote(body))
+    end
+  end
+
+  defmacro return(value \\ nil) do
+    quote do: throw({:elixir2_return, unquote(value)})
   end
 end
