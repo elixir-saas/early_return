@@ -11,7 +11,7 @@ defmodule Elixir2 do
   end
 
   defmacro def(expr, body) do
-    {:try, [], [[do: _, catch: catch_block]]} =
+    {:try, _, [[do: _, catch: [return_clause, rethrow_clause]]]} =
       quote do
         try do
         catch
@@ -20,11 +20,17 @@ defmodule Elixir2 do
         end
       end
 
+    user_catch = Keyword.get(body, :catch, [])
+    body = Keyword.delete(body, :catch)
+
+    catch_block =
+      if user_catch == [],
+        do: [return_clause, rethrow_clause],
+        else: [return_clause | user_catch]
+
     body = body ++ [catch: catch_block]
 
-    quote do
-      Kernel.def(unquote(expr), unquote(body))
-    end
+    quote do: Kernel.def(unquote(expr), unquote(body))
   end
 
   defmacro return(value \\ nil) do
