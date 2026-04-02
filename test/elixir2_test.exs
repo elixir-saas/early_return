@@ -44,6 +44,18 @@ defmodule Elixir2Test do
     assert with_user_catch(:elixir2_return) == :early
   end
 
+  test "user-defined rescue block works" do
+    assert with_user_rescue("boom") == {:rescued, "boom"}
+  end
+
+  test "return still works with user-defined rescue" do
+    assert with_user_rescue(nil) == :early
+  end
+
+  test "return works in defp" do
+    assert private_return(42) == 42
+  end
+
   ## Helpers
 
   def add(a, b) do
@@ -90,5 +102,17 @@ defmodule Elixir2Test do
     throw(val)
   catch
     x -> {:caught, x}
+  end
+
+  def with_user_rescue(val) do
+    if val == nil, do: return(:early)
+    raise RuntimeError, val
+  rescue
+    e in RuntimeError -> {:rescued, e.message}
+  end
+
+  defp private_return(val) do
+    return val
+    :unreachable
   end
 end

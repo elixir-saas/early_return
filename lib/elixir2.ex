@@ -5,12 +5,22 @@ defmodule Elixir2 do
 
   defmacro __using__(_opts) do
     quote do
-      import Kernel, except: [def: 2]
-      import unquote(__MODULE__), only: [def: 2, return: 0, return: 1]
+      import Kernel, except: [def: 2, defp: 2]
+      import unquote(__MODULE__), only: [def: 2, defp: 2, return: 0, return: 1]
     end
   end
 
   defmacro def(expr, body) do
+    body = inject_return_catch(body)
+    quote do: Kernel.def(unquote(expr), unquote(body))
+  end
+
+  defmacro defp(expr, body) do
+    body = inject_return_catch(body)
+    quote do: Kernel.defp(unquote(expr), unquote(body))
+  end
+
+  defp inject_return_catch(body) do
     {:try, _, [[do: _, catch: [return_clause, rethrow_clause]]]} =
       quote do
         try do
@@ -28,9 +38,7 @@ defmodule Elixir2 do
         do: [return_clause, rethrow_clause],
         else: [return_clause | user_catch]
 
-    body = body ++ [catch: catch_block]
-
-    quote do: Kernel.def(unquote(expr), unquote(body))
+    body ++ [catch: catch_block]
   end
 
   defmacro return(value \\ nil) do
