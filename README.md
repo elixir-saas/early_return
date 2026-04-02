@@ -2,6 +2,18 @@
 
 Early return support for Elixir functions.
 
+## Installation
+
+Add `early_return` to your list of dependencies in `mix.exs`:
+
+```elixir
+def deps do
+  [
+    {:early_return, "~> 1.0.0"}
+  ]
+end
+```
+
 ## Usage
 
 Add `use EarlyReturn` to any module to enable the `return` macro:
@@ -88,16 +100,4 @@ To allow `return value` without parentheses, add `:early_return` to your formatt
   import_deps: [:early_return],
   inputs: ["{mix,.formatter}.exs", "{config,lib,test}/**/*.{ex,exs}"]
 ]
-```
-
-## Installation
-
-Add `early_return` to your list of dependencies in `mix.exs`:
-
-```elixir
-def deps do
-  [
-    {:early_return, "~> 0.1.0"}
-  ]
-end
 ```
