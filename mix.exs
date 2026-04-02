@@ -1,9 +1,9 @@
-defmodule Elixir2.MixProject do
+defmodule EarlyReturn.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :elixir2,
+      app: :early_return,
       version: "0.1.0",
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,

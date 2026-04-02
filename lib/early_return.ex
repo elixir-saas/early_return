@@ -1,11 +1,11 @@
-defmodule Elixir2 do
+defmodule EarlyReturn do
   @moduledoc """
   Early return support for Elixir functions.
 
-  `use Elixir2` in a module to enable the `return` macro inside `def` and `defp` functions.
+  `use EarlyReturn` in a module to enable the `return` macro inside `def` and `defp` functions.
 
       defmodule MyModule do
-        use Elixir2
+        use EarlyReturn
 
         def find_first(list, target) do
           Enum.each(list, fn item ->
@@ -18,7 +18,7 @@ defmodule Elixir2 do
 
   ## How it works
 
-  `use Elixir2` replaces `Kernel.def/2` and `Kernel.defp/2` with versions that
+  `use EarlyReturn` replaces `Kernel.def/2` and `Kernel.defp/2` with versions that
   wrap function bodies in a `catch` block. The `return` macro expands to a `throw`,
   which is caught by the wrapping `catch` and returned as the function's result.
 
@@ -32,7 +32,7 @@ defmodule Elixir2 do
 
   - **`return` inside spawned processes will crash the process.** Since `throw` does
     not cross process boundaries, using `return` inside `spawn`, `Task.async`, etc.
-    will result in a `{:nocatch, {:elixir2_return, value}}` error in the child process.
+    will result in a `{:nocatch, {:early_return, value}}` error in the child process.
 
   - **`return` inside a user-defined `try/catch` may be intercepted.** If you write
     your own `try/catch` inside the function body with a catch-all clause, it will
@@ -40,12 +40,12 @@ defmodule Elixir2 do
 
   ## Formatter
 
-  To keep parentheses on `return` calls, add `:elixir2` to your formatter's
+  To keep parentheses on `return` calls, add `:early_return` to your formatter's
   `:import_deps`:
 
       # .formatter.exs
       [
-        import_deps: [:elixir2]
+        import_deps: [:early_return]
       ]
   """
 
@@ -92,7 +92,7 @@ defmodule Elixir2 do
   spawned processes, and user-defined `try/catch` blocks.
   """
   defmacro return(value \\ nil) do
-    quote do: throw({:elixir2_return, unquote(value)})
+    quote do: throw({:early_return, unquote(value)})
   end
 
   defp inject_return_catch(body) do
@@ -100,7 +100,7 @@ defmodule Elixir2 do
       quote do
         try do
         catch
-          {:elixir2_return, value} -> value
+          {:early_return, value} -> value
           value -> throw(value)
         end
       end

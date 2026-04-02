@@ -1,14 +1,14 @@
-# Elixir2
+# EarlyReturn
 
 Early return support for Elixir functions.
 
 ## Usage
 
-Add `use Elixir2` to any module to enable the `return` macro:
+Add `use EarlyReturn` to any module to enable the `return` macro:
 
 ```elixir
 defmodule MyModule do
-  use Elixir2
+  use EarlyReturn
 
   def divide(a, b) do
     if b == 0, do: return {:error, :division_by_zero}
@@ -42,7 +42,7 @@ end
 
 ## How it works
 
-`use Elixir2` replaces `Kernel.def/2` and `Kernel.defp/2` with versions that wrap function bodies in a `catch` block. The `return` macro expands to a `throw`, which is caught by the wrapping `catch` and returned as the function's result.
+`use EarlyReturn` replaces `Kernel.def/2` and `Kernel.defp/2` with versions that wrap function bodies in a `catch` block. The `return` macro expands to a `throw`, which is caught by the wrapping `catch` and returned as the function's result.
 
 ## Caveats
 
@@ -62,7 +62,7 @@ end
 
 ### No process boundary crossing
 
-`throw` does not cross process boundaries. Using `return` inside `spawn`, `Task.async`, or similar will crash the child process with `{:nocatch, {:elixir2_return, value}}`.
+`throw` does not cross process boundaries. Using `return` inside `spawn`, `Task.async`, or similar will crash the child process with `{:nocatch, {:early_return, value}}`.
 
 ### Interaction with user-defined `try/catch`
 
@@ -80,24 +80,24 @@ end
 
 ## Formatter
 
-To allow `return value` without parentheses, add `:elixir2` to your formatter's `:import_deps`:
+To allow `return value` without parentheses, add `:early_return` to your formatter's `:import_deps`:
 
 ```elixir
 # .formatter.exs
 [
-  import_deps: [:elixir2],
+  import_deps: [:early_return],
   inputs: ["{mix,.formatter}.exs", "{config,lib,test}/**/*.{ex,exs}"]
 ]
 ```
 
 ## Installation
 
-Add `elixir2` to your list of dependencies in `mix.exs`:
+Add `early_return` to your list of dependencies in `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:elixir2, "~> 0.1.0"}
+    {:early_return, "~> 0.1.0"}
   ]
 end
 ```

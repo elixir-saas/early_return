@@ -1,8 +1,8 @@
-defmodule Elixir2Test do
+defmodule EarlyReturnTest do
   use ExUnit.Case
-  use Elixir2
+  use EarlyReturn
 
-  doctest Elixir2
+  doctest EarlyReturn
 
   test "returns early" do
     assert add(1, 2) == 3
@@ -41,7 +41,7 @@ defmodule Elixir2Test do
   end
 
   test "return still works with user-defined catch" do
-    assert with_user_catch(:elixir2_return) == :early
+    assert with_user_catch(:early_return) == :early
   end
 
   test "user-defined rescue block works" do
@@ -98,7 +98,7 @@ defmodule Elixir2Test do
   end
 
   def with_user_catch(val) do
-    if val == :elixir2_return, do: return(:early)
+    if val == :early_return, do: return(:early)
     throw(val)
   catch
     x -> {:caught, x}
